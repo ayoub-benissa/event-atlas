@@ -1,0 +1,68 @@
+services:
+  user-service:
+    build: ./user-service
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - users:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 40s
+
+  event-service:
+    build: ./event-service
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - events:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 40s
+
+  booking-service:
+    build: ./booking-service
+    environment:
+      DATA_DIR: /data
+      USER_URL: http://user-service:8081
+      EVENT_URL: http://event-service:8082
+    volumes:
+      - bookings:/data
+    depends_on:
+      user-service: { condition: service_healthy }
+      event-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8083/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 40s
+
+  api-gateway:
+    build: ./api-gateway
+    environment:
+      USER_URL: http://user-service:8081
+      EVENT_URL: http://event-service:8082
+      BOOKING_URL: http://booking-service:8083
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      user-service: { condition: service_healthy }
+      event-service: { condition: service_healthy }
+      booking-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 40s
+
+volumes:
+  users:
+  events:
+  bookings:

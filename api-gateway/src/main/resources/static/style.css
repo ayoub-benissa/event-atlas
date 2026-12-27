@@ -1,0 +1,56 @@
+*{box-sizing:border-box}
+:root{--ink:#1a1a32;--sub:#62657b;--accent:#5637ce;--line:#dedee9;font:16px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:#f6f6fb}
+body,h1,h2,h3,p{margin:0}
+.wrap{width:min(1160px,92%);margin:auto}
+.row,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{background:var(--ink);color:white;padding:18px 0}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:750}
+.brand svg{color:#c6afff}
+button,input,select{color:inherit;font:inherit;border-radius:9px;background:white;border:1px solid var(--line);padding:10px 15px}
+button{font-size:14px;font-weight:650;cursor:pointer;transition:background .15s}
+button:hover{background:#efecff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #987bf8;outline-offset:3px}
+button.primary{color:white;background:var(--accent);border-color:transparent}
+button.primary:hover{background:#392299}
+header button.primary{background:#d0beff;color:#20153f}
+header button.primary:hover{background:#e1d8ff}
+button:disabled{cursor:default;background:#f0eff5;color:#6a6980;border-color:transparent}
+.quiet{color:var(--accent);background:transparent;border:0;padding:8px}
+.intro{margin:40px 0 26px;align-items:flex-end}
+.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:750;color:var(--accent)}
+h1{font-size:clamp(30px,4vw,43px);line-height:1.2;letter-spacing:-1.8px;margin-top:4px}
+h2,h3{line-height:1.22;font-size:21px;letter-spacing:-.6px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;align-items:start;gap:28px}
+#events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+article,aside,dialog{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 10px #20194505}
+article{display:flex;flex-direction:column}
+.poster{height:148px;position:relative;overflow:hidden}
+.poster svg{display:block;width:100%;height:100%}
+.date{position:absolute;top:15px;left:16px;min-width:56px;text-align:center;background:white;border-radius:10px;font-size:12px;letter-spacing:.8px;font-weight:700;text-transform:uppercase;padding:8px;line-height:1.1}
+.date b{display:block;font-size:24px;letter-spacing:-1px}
+.info{padding:20px;display:flex;flex:1;flex-direction:column;overflow-wrap:anywhere}
+.info p,.hint,.ticket p,.empty{font-size:14px;color:var(--sub);margin:7px 0 18px}
+.info .row{margin-top:auto;border-top:1px solid #ededf3;padding-top:15px}
+.seats{font-size:14px;font-weight:600;color:#16705a}
+.last{color:#a44416}
+aside{padding:22px;position:sticky;top:20px}
+select,input{width:100%;background:#fcfcfe;padding:12px;margin-top:12px}
+.hint{margin:12px 0 24px}
+.tickets{border-top:1px solid var(--line);padding-top:20px}
+#count{background:#eee9ff;color:var(--accent);border-radius:8px;padding:3px 10px;font-weight:700}
+.empty{text-align:center;border:1px dashed #cccbdc;border-radius:12px;padding:28px 16px;margin:18px 0 0}
+.empty svg{display:block;margin:0 auto 12px;color:#8973ce}
+.ticket{background:#f2eeff;border-radius:10px;padding:16px;margin-top:16px;overflow-wrap:anywhere}
+.ticket strong{display:block;margin-top:8px}
+.ticket p{margin-bottom:0}
+.ticket small{font-weight:bold;color:var(--accent);letter-spacing:.6px}
+footer.wrap{padding:32px 0 24px;font-size:13px;color:var(--sub)}
+dialog{width:min(92vw,420px);color:inherit;padding:28px;overflow:auto}
+dialog::backdrop{background:#15112d80}
+label{display:block;margin-top:18px;font-size:14px;font-weight:650}
+input{margin-top:6px;font-weight:400;font-size:16px}
+[role=alert]{margin:18px 0;color:#af3030;font-size:14px}
+#notice{background:#e2f5ef;color:#125643;margin-bottom:20px;padding:14px;border-radius:10px}
+#notice.error{background:#ffede8;color:#91361c}
+@media(max-width:970px){.layout{grid-template-columns:minmax(0,1fr) 285px}#events{grid-template-columns:1fr}}
+@media(max-width:710px){.layout{display:flex;flex-direction:column;gap:18px}aside{position:static;order:-1;padding:16px}aside,#events{width:100%}.intro{margin:24px 0 16px}.hint{margin-bottom:12px}.empty{margin-top:8px;padding:10px}.empty svg{display:none}.tickets{padding-top:12px}.brand{font-size:19px;gap:5px}.brand svg{width:29px}header button.primary{padding:9px;font-size:13px}.intro{flex-wrap:wrap;gap:4px}h2{font-size:19px}}

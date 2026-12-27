@@ -1,0 +1,576 @@
+{
+  "info": {
+    "name": "Event Atlas | IIT 3CS1",
+    "description": "Ayoub Ben Issa and Dhia Eddine Werda. Run the main folder in order. Run outage requests manually as described in README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 Â· Run in order â€” booking and errors",
+      "item": [
+        {
+          "name": "Register attendee",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/users",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aya K.\",\n  \"email\": \"aya.{{run}}@example.org\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"run\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.collectionVariables.set(\"future\", new Date(Date.now()+86400000*14).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const payload = pm.response.json();",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"user\", payload.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register second attendee",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/users",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sami T.\",\n  \"email\": \"sami.{{run}}@example.org\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const payload = pm.response.json();",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"other\", payload.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a one-seat event",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/events",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Midnight jazz\",\n  \"venue\": \"Sfax Â· Courtyard\",\n  \"startsAt\": \"{{future}}\",\n  \"capacity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const payload = pm.response.json();",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"event\", payload.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reserve the last seat",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/bookings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{user}},\n  \"eventId\": {{event}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const payload = pm.response.json();",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"ticket\", payload.id);",
+                  "pm.test(\"Confirmed\", () => pm.expect(payload.status).to.eql(\"CONFIRMED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the ticket",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/bookings/{{ticket}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const payload = pm.response.json();",
+                  "pm.test(\"Confirmed\", () => pm.expect(payload.status).to.eql(\"CONFIRMED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check availability",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/events/{{event}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const payload = pm.response.json();",
+                  "pm.test(\"Sold out\", () => pm.expect(payload.availableSeats).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List attendee tickets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/bookings?userId={{user}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const payload = pm.response.json();",
+                  "pm.test(\"One ticket\", () => pm.expect(payload).to.have.lengthOf(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sold out",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/bookings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{other}},\n  \"eventId\": {{event}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "const payload = pm.response.json();",
+                  "pm.test(\"Common error\", () => { pm.expect(payload.status).to.eql(409); pm.expect(payload).to.have.all.keys(\"status\",\"message\",\"errors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate ticket",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/bookings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{user}},\n  \"eventId\": {{event}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "const payload = pm.response.json();",
+                  "pm.test(\"Common error\", () => { pm.expect(payload.status).to.eql(409); pm.expect(payload).to.have.all.keys(\"status\",\"message\",\"errors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown event",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/bookings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{user}},\n  \"eventId\": 999999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const payload = pm.response.json();",
+                  "pm.test(\"Common error\", () => { pm.expect(payload.status).to.eql(404); pm.expect(payload).to.have.all.keys(\"status\",\"message\",\"errors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown attendee",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/bookings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 999999999,\n  \"eventId\": {{event}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const payload = pm.response.json();",
+                  "pm.test(\"Common error\", () => { pm.expect(payload.status).to.eql(404); pm.expect(payload).to.have.all.keys(\"status\",\"message\",\"errors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/users",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aya K.\",\n  \"email\": \"invalid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const payload = pm.response.json();",
+                  "pm.test(\"Common error\", () => { pm.expect(payload.status).to.eql(400); pm.expect(payload).to.have.all.keys(\"status\",\"message\",\"errors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Zero seats",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/events",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Midnight jazz\",\n  \"venue\": \"Sfax Â· Courtyard\",\n  \"startsAt\": \"{{future}}\",\n  \"capacity\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const payload = pm.response.json();",
+                  "pm.test(\"Common error\", () => { pm.expect(payload.status).to.eql(400); pm.expect(payload).to.have.all.keys(\"status\",\"message\",\"errors\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 Â· Manual outage â€” use after folder 1",
+      "item": [
+        {
+          "name": "Create another event before stopping event-service",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/events",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Recovery rehearsal\",\n  \"venue\": \"Sfax Â· Courtyard\",\n  \"startsAt\": \"{{future}}\",\n  \"capacity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const payload = pm.response.json();",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"recovery\", payload.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stop event-service, then send",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/bookings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{user}},\n  \"eventId\": {{recovery}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                  "const payload = pm.response.json();",
+                  "pm.test(\"Common error\", () => { pm.expect(payload.status).to.eql(503); pm.expect(payload).to.have.all.keys(\"status\",\"message\",\"errors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restart event-service, wait for health, then retry",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/bookings",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{user}},\n  \"eventId\": {{recovery}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const payload = pm.response.json();",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"ticket\", payload.id);",
+                  "pm.test(\"Confirmed\", () => pm.expect(payload.status).to.eql(\"CONFIRMED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify exactly one seat was taken",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/events/{{recovery}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const payload = pm.response.json();",
+                  "pm.test(\"No seats remain\", () => pm.expect(payload.availableSeats).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

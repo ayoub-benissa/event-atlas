@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Event Atlas · Booking desk</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap row">
+    <div class="brand"><svg viewBox="0 0 44 44" width="38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.8"><ellipse cx="22" cy="22" rx="9" ry="19" transform="rotate(40 22 22)"/><ellipse cx="22" cy="22" rx="9" ry="19" transform="rotate(-40 22 22)"/></g></svg>Event Atlas</div>
+    <button id="add-event" class="primary"><span aria-hidden="true">＋</span> Create event</button>
+  </div></header>
+  <main class="wrap">
+    <div class="row intro"><div><div class="eyebrow">Booking desk</div><h1>Upcoming events</h1></div>
+    <button id="refresh" class="quiet">↻ &nbsp;Refresh</button></div>
+    <div role="status" id="notice" hidden></div>
+    <div class="layout">
+      <section id="events" aria-label="Events">Loading events…</section>
+      <aside>
+        <div class="row"><h2>Attendee</h2><button id="add-user" class="quiet">＋ Add new</button></div>
+        <select id="user" aria-label="Select attendee"></select>
+        <p class="hint">Choose or add an attendee to book a seat.</p>
+        <div class="row tickets"><h2>My tickets</h2><span id="count">0</span></div>
+        <div id="tickets" aria-live="polite"></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="wrap">Event Atlas &nbsp; / &nbsp; Ayoub Ben Issa &amp; Dhia Eddine Werda</footer>
+  <dialog id="event-dialog" aria-labelledby="new-title">
+    <form>
+      <h2 id="new-title">Create event</h2>
+      <label>Title<input name="title" required maxlength="120" placeholder="Event name"></label>
+      <label>Venue<input name="venue" required maxlength="120" placeholder="Venue, city"></label>
+      <label>Starts at (local time)<input name="startsAt" required type="datetime-local"></label>
+      <label>Seats<input name="capacity" required type="number" min="1" max="2147483647" value="1"></label>
+      <p role="alert"></p><div class="row"><button type="button">Cancel</button><button class="primary">Create event</button></div>
+    </form>
+  </dialog>
+  <dialog id="user-dialog" aria-labelledby="new-user">
+    <form>
+      <h2 id="new-user">Add attendee</h2>
+      <label>Full name<input name="name" required maxlength="80" autocomplete="off"></label>
+      <label>Email<input name="email" required type="email" maxlength="254" placeholder="name@example.org"></label>
+      <p role="alert"></p><div class="row"><button type="button">Cancel</button><button class="primary">Add attendee</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
