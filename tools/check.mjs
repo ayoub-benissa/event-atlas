@@ -12,7 +12,8 @@ const event = (title, capacity = 1) => ({
 async function call(path, input, expected) {
   const response = await fetch(base + path, {
     method: input ? "POST" : "GET",
-    headers: {"Content-Type": "application/json"},
+    // A restart replaces the gateway while the synchronous Compose command blocks Node.
+    headers: {"Content-Type": "application/json", Connection: "close"},
     body: input ? JSON.stringify(input) : undefined,
     signal: AbortSignal.timeout(20000)
   });
