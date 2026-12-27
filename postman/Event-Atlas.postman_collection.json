@@ -12,7 +12,7 @@
   ],
   "item": [
     {
-      "name": "1 Â· Run in order â€” booking and errors",
+      "name": "1 · Run in order — booking and errors",
       "item": [
         {
           "name": "Register attendee",
@@ -107,7 +107,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Midnight jazz\",\n  \"venue\": \"Sfax Â· Courtyard\",\n  \"startsAt\": \"{{future}}\",\n  \"capacity\": 1\n}",
+              "raw": "{\n  \"title\": \"Midnight jazz\",\n  \"venue\": \"Sfax · Courtyard\",\n  \"startsAt\": \"{{future}}\",\n  \"capacity\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -416,7 +416,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Midnight jazz\",\n  \"venue\": \"Sfax Â· Courtyard\",\n  \"startsAt\": \"{{future}}\",\n  \"capacity\": 0\n}",
+              "raw": "{\n  \"title\": \"Midnight jazz\",\n  \"venue\": \"Sfax · Courtyard\",\n  \"startsAt\": \"{{future}}\",\n  \"capacity\": 0\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -441,7 +441,7 @@
       ]
     },
     {
-      "name": "2 Â· Manual outage â€” use after folder 1",
+      "name": "2 · Manual outage — use after folder 1",
       "item": [
         {
           "name": "Create another event before stopping event-service",
@@ -456,7 +456,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Recovery rehearsal\",\n  \"venue\": \"Sfax Â· Courtyard\",\n  \"startsAt\": \"{{future}}\",\n  \"capacity\": 1\n}",
+              "raw": "{\n  \"title\": \"Recovery rehearsal\",\n  \"venue\": \"Sfax · Courtyard\",\n  \"startsAt\": \"{{future}}\",\n  \"capacity\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"

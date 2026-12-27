@@ -1,8 +1,8 @@
 # Event Atlas
 
-**Ayoub Ben Issa and Dhia Eddine Werda Â· IIT Sfax Â· 3CS1**
+**Ayoub Ben Issa and Dhia Eddine Werda · IIT Sfax · 3CS1**
 
-Development of Distributed Applications Â· Exam â€“ Project Â· Event booking
+Development of Distributed Applications · Exam – Project · Event booking
 
 Event Atlas issues one ticket per attendee per event. Two people can ask for the last seat at the same time. The event service decides who gets it, and the booking service keeps a stable reservation key so a lost response never costs a second seat.
 
@@ -77,6 +77,7 @@ Use `http://localhost:8080` as the base URL. POST requests accept JSON and retur
 
 - With JDK 21 and Maven 3.9, run `mvn -f event-service/pom.xml test` and `mvn -f booking-service/pom.xml test`. The tests cover seat contention, safe replay, rollback and a simulated timeout.
 - With the stack running and Node.js 20 or newer, run `node tools/check.mjs` for the live gateway checks. Add `--outage` to stop and restore the event container. The checks write disposable sample records. Run the outage option only on a local test stack.
+- On a disposable local stack, `node tools/check.mjs --outage --restart` also restarts Booking with a pending request and recreates all containers without removing volumes. It checks the original attendee, ticket, availability and duplicate protection after restart. H2 writes changes immediately and the Spring connection pool controls shutdown.
 - Inspect service logs with `docker compose logs --tail 60 booking-service event-service`.
 
-[Exam â€“ Project](https://classroom.google.com/c/ODk1NjE5ODY5Mzc2/a/OTAzMjU1NDc3ODQ4/details) Â· [Instructor's team brief](https://drive.google.com/file/d/1HssuazHQrLdPT3P1010i2d8UwxrauEgo/view)
+[Exam – Project](https://classroom.google.com/c/ODk1NjE5ODY5Mzc2/a/OTAzMjU1NDc3ODQ4/details) · [Instructor's team brief](https://drive.google.com/file/d/1HssuazHQrLdPT3P1010i2d8UwxrauEgo/view)

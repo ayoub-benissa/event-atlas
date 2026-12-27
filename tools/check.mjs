@@ -61,11 +61,11 @@ for (const sameUser of [false,true]) {
   assert.equal((await get("/api/events/" + show.id)).availableSeats, show.capacity - 1);
 }
 
+const compose = (...args) => execFileSync("docker", ["compose", ...args], {
+  cwd: new URL("../", import.meta.url), stdio:"inherit"
+});
 if (process.argv.includes("--outage")) {
   const show = await post("/api/events", event("Recovery"));
-  const compose = (...args) => execFileSync("docker", ["compose", ...args], {
-    cwd: new URL("../", import.meta.url), stdio:"inherit"
-  });
   try {
     compose("stop", "event-service");
     await get("/api/events", 503);
@@ -75,7 +75,21 @@ if (process.argv.includes("--outage")) {
   } finally {
     compose("up", "-d", "--no-deps", "--no-build", "--wait", "event-service");
   }
+  if (process.argv.includes("--restart")) {
+    compose("restart", "booking-service");
+    compose("up", "-d", "--no-build", "--wait", "booking-service");
+    const list = await get("/api/bookings?userId=" + b.id);
+    assert.equal(list.find(row => row.eventId === show.id).status, "PENDING");
+  }
   assert.equal((await book(b.id, show.id)).status, "CONFIRMED");
   assert.equal((await get("/api/events/" + show.id)).availableSeats, 0);
+}
+if (process.argv.includes("--restart")) {
+  compose("down");
+  compose("up", "-d", "--no-build", "--wait");
+  assert.deepEqual(await get("/api/users/" + a.id), a);
+  assert.deepEqual(await get("/api/bookings/" + ticket.id), ticket);
+  assert.equal((await get("/api/events/" + first.id)).availableSeats, 0);
+  await book(a.id, first.id, 409);
 }
 console.log("All gateway checks passed.");
