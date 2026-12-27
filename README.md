@@ -26,7 +26,7 @@ If Docker's Maven build reports a PKIX certificate error and a local product suc
 
 ## Team and architecture
 
-The table below suggests who could present each service during the demo. See [project credits](CREDITS.md) for details on the implementation and tests.
+The table below suggests who could present each service during the demo.
 
 | Service | Proposed owner | Port | Main endpoints | Calls |
 |---|---|---:|---|---|
