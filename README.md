@@ -26,7 +26,7 @@ If Docker's Maven build reports a PKIX certificate error and a local product suc
 
 ## Team and architecture
 
-Codex generated the implementation and tests for the Event Atlas team. The table below suggests who could present each service during the demo.
+The table below suggests who could present each service during the demo. See [project credits](CREDITS.md) for details on the implementation and tests.
 
 | Service | Proposed owner | Port | Main endpoints | Calls |
 |---|---|---:|---|---|
